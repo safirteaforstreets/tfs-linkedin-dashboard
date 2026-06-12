@@ -43,11 +43,13 @@ python3 -m http.server 8000
 
 ## How to use
 
-- **Add a UTA:** "+ Add UTA" on the home screen (name, location, dates).
-- **Open a UTA:** tap its card to see its expenses and total.
-- **Add an expense:** the gold **+** button (bottom-right) inside a UTA.
-- **Edit a UTA:** open it, then tap **⋯** in the top-right.
-- **Export / Backup:** tap **⋯** on the home screen.
+- **Add a UTA:** the **+** button in the top-right of the home screen.
+- **Open a UTA:** tap its row to see its expenses, total, and category breakdown.
+- **Add an expense:** the blue **Add Expense** button at the bottom of a UTA.
+- **Edit / export / delete a UTA:** open it, then tap **⋯** in the top-right.
+- **Export all / Backup / Restore:** tap **⋯** on the home screen.
+
+The UI follows iOS conventions — large titles, grouped lists, pull-down menus, sheets, and full dark-mode support — so it feels native on the iPhone home screen.
 
 ---
 

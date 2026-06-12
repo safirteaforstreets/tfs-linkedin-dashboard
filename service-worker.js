@@ -1,6 +1,6 @@
 /* Offline cache for UTA Expense Tracker.
    Bump CACHE version to force clients to pick up new assets. */
-const CACHE = 'uta-expenses-v1';
+const CACHE = 'uta-expenses-v2';
 const ASSETS = [
   './',
   './index.html',
