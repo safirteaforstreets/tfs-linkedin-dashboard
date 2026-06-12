@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <title>UTA Expense Tracker</title>
+
+  <!-- PWA / iOS home screen -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UTA Expenses" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <button id="backBtn" class="icon-btn hidden" aria-label="Back">‹</button>
+        <div class="header-titles">
+          <h1 id="headerTitle">UTA Expenses</h1>
+          <p id="headerSubtitle" class="subtitle">Air Force Reserve</p>
+        </div>
+        <button id="menuBtn" class="icon-btn" aria-label="Menu">⋯</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ UTA LIST VIEW ============ -->
+      <section id="utaListView" class="view">
+        <div class="summary-card">
+          <span class="summary-label">Total tracked</span>
+          <span id="grandTotal" class="summary-amount">$0.00</span>
+          <span id="utaCount" class="summary-sub">0 UTAs</span>
+        </div>
+
+        <div class="section-row">
+          <h2>Your UTAs</h2>
+          <button id="addUtaBtn" class="text-btn">+ Add UTA</button>
+        </div>
+
+        <div id="utaList" class="card-list"></div>
+        <div id="utaEmpty" class="empty-state hidden">
+          <p>No UTAs yet.</p>
+          <button class="primary-btn" onclick="document.getElementById('addUtaBtn').click()">Add your first UTA</button>
+        </div>
+      </section>
+
+      <!-- ============ UTA DETAIL VIEW ============ -->
+      <section id="utaDetailView" class="view hidden">
+        <div class="summary-card">
+          <span class="summary-label" id="detailDates">—</span>
+          <span id="detailTotal" class="summary-amount">$0.00</span>
+          <span id="detailCount" class="summary-sub">0 expenses</span>
+        </div>
+
+        <div id="categoryBreakdown" class="chips-row"></div>
+
+        <div class="section-row">
+          <h2>Expenses</h2>
+          <button id="exportUtaBtn" class="text-btn">Export CSV</button>
+        </div>
+
+        <div id="expenseList" class="card-list"></div>
+        <div id="expenseEmpty" class="empty-state hidden">
+          <p>No expenses logged for this UTA.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating add button (detail view) -->
+    <button id="fabAddExpense" class="fab hidden" aria-label="Add expense">+</button>
+  </div>
+
+  <!-- ============ EXPENSE MODAL ============ -->
+  <div id="expenseModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <button id="expenseCancel" class="text-btn">Cancel</button>
+        <h3 id="expenseModalTitle">New Expense</h3>
+        <button id="expenseSave" class="text-btn strong">Save</button>
+      </div>
+      <form id="expenseForm" class="form">
+        <label class="field">
+          <span>Category</span>
+          <div id="categoryPicker" class="category-grid"></div>
+        </label>
+
+        <label class="field">
+          <span>Amount</span>
+          <div class="amount-input">
+            <span class="currency">$</span>
+            <input id="expAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <input id="expDesc" type="text" placeholder="e.g. Flight DEN → JFK" required />
+        </label>
+
+        <label class="field">
+          <span>Vendor / Provider</span>
+          <input id="expVendor" type="text" placeholder="e.g. United, Uber, Marriott" />
+        </label>
+
+        <label class="field">
+          <span>Date</span>
+          <input id="expDate" type="date" required />
+        </label>
+
+        <label class="field">
+          <span>Payment method</span>
+          <select id="expPayment">
+            <option value="Personal">Personal card / cash</option>
+            <option value="GTC">Government Travel Card (GTC)</option>
+          </select>
+        </label>
+
+        <label class="field checkbox-field">
+          <input id="expReimbursable" type="checkbox" checked />
+          <span>Reimbursable</span>
+        </label>
+
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="expNotes" rows="2" placeholder="Optional"></textarea>
+        </label>
+
+        <button type="button" id="expenseDelete" class="danger-btn hidden">Delete expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ UTA MODAL ============ -->
+  <div id="utaModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <button id="utaCancel" class="text-btn">Cancel</button>
+        <h3 id="utaModalTitle">New UTA</h3>
+        <button id="utaSave" class="text-btn strong">Save</button>
+      </div>
+      <form id="utaForm" class="form">
+        <label class="field">
+          <span>Name</span>
+          <input id="utaName" type="text" placeholder="e.g. June 2026 UTA" required />
+        </label>
+        <label class="field">
+          <span>Location</span>
+          <input id="utaLocation" type="text" placeholder="e.g. JB MDL, NJ" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Start date</span>
+            <input id="utaStart" type="date" required />
+          </label>
+          <label class="field">
+            <span>End date</span>
+            <input id="utaEnd" type="date" />
+          </label>
+        </div>
+        <button type="button" id="utaDelete" class="danger-btn hidden">Delete UTA &amp; expenses</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MENU SHEET ============ -->
+  <div id="menuSheet" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="menu-list">
+        <button id="menuExportAll" class="menu-item">Export all expenses (CSV)</button>
+        <button id="menuBackup" class="menu-item">Backup data (JSON)</button>
+        <button id="menuRestore" class="menu-item">Restore from backup</button>
+        <button id="menuClose" class="menu-item subtle">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="restoreInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <script src="app.js"></script>
+</body>
+</html>
